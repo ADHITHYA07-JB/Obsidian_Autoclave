@@ -438,6 +438,7 @@ function activateConsole() {
   }
 }
 
+
 function checkExit() {
   if (!terminalActive) return;
 
@@ -447,15 +448,20 @@ function checkExit() {
   );
 
   if (distance < 32) {
-    if (levelIndex === levels.length - 1) {
-      endGame(true);
-    } else {
-      levelIndex++;
-      playTone(650, 0.25);
-      loadLevel();
-    }
+    state = "levelcomplete";
+
+    showOverlay(
+      "LEVEL COMPLETED!",
+      "Sector " + (levelIndex + 1) + " cleared successfully. All energy cores recovered. Prepare for the next sector.",
+      levelIndex === levels.length - 1
+        ? "COMPLETE MISSION"
+        : "NEXT SECTOR"
+    );
+
+    playTone(850, 0.4);
   }
 }
+
 
 // DRAWING
 function drawBackground() {
@@ -750,24 +756,37 @@ function endGame(won) {
 }
 
 // BUTTONS
+
 mainBtn.addEventListener("click", () => {
   if (state === "paused") {
     state = "playing";
     hideOverlay();
     pauseBtn.textContent = "PAUSE";
-  } else {
-    startGame();
+    return;
   }
+
+  if (state === "levelcomplete") {
+    if (levelIndex === levels.length - 1) {
+      state = "victory";
+      showOverlay(
+        "MISSION ACCOMPLISHED!",
+        "All five sectors completed. You escaped the Obsidian Autoclave.",
+        "PLAY AGAIN"
+      );
+      return;
+    }
+
+    levelIndex++;
+    state = "playing";
+    loadLevel();
+    hideOverlay();
+    pauseBtn.textContent = "PAUSE";
+    return;
+  }
+
+  startGame();
 });
 
-pauseBtn.addEventListener("click", togglePause);
-
-soundBtn.addEventListener("click", () => {
-  soundEnabled = !soundEnabled;
-  soundBtn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
-
-  if (soundEnabled) playTone(650);
-});
 
 // KEYBOARD
 document.addEventListener("keydown", event => {
