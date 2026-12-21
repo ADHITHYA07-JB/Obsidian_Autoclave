@@ -141,3 +141,19 @@ addDraw(() => {
     });
 });
 
+let score = 0;
+
+addUpdate(() => {
+    crystals.forEach(crystal => {
+        if (crystal.collected) return;
+
+        const dx = player.x + player.size / 2 - crystal.x;
+        const dy = player.y + player.size / 2 - crystal.y;
+
+        if (Math.hypot(dx, dy) < 22) {
+            crystal.collected = true;
+            score++;
+            document.getElementById("score").textContent = score;
+        }
+    });
+});
