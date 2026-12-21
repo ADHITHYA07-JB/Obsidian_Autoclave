@@ -169,3 +169,13 @@ addDraw(() => {
         ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
     });
 });
+
+addUpdate(() => {
+    enemies.forEach(enemy => {
+        enemy.x += enemy.direction * 2;
+
+        if (enemy.x > 750 || enemy.x < 250) {
+            enemy.direction *= -1;
+        }
+    });
+});
