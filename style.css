@@ -2,10 +2,13 @@
 :root {
     --bg: #070910;
     --panel: #101522;
-    --cyan: #00f5ff;
+    --panel-light: #151e2e;
+    --cyan: #00eaff;
     --purple: #a855f7;
+    --green: #55ffb1;
     --text: #e8faff;
     --muted: #8190a8;
+    --border: #26384d;
 }
 
 * {
@@ -14,18 +17,29 @@
     box-sizing: border-box;
 }
 
-body {
+html {
+    min-height: 100%;
     background: var(--bg);
-    color: var(--text);
-    font-family: 'Rajdhani', sans-serif;
+}
+
+body {
     min-height: 100vh;
     padding: 18px;
-    background-image:
-        radial-gradient(circle at 20% 10%, #102333 0, transparent 35%),
-        radial-gradient(circle at 80% 80%, #211331 0, transparent 35%);
+    background:
+        radial-gradient(circle at 15% 10%, #102333 0, transparent 35%),
+        radial-gradient(circle at 85% 85%, #211331 0, transparent 35%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+}
+
+button {
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .game-container {
+    width: 100%;
     max-width: 1050px;
     margin: auto;
 }
@@ -35,12 +49,12 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 h1 {
     font-family: 'Orbitron', sans-serif;
-    font-size: clamp(20px, 4vw, 30px);
+    font-size: clamp(19px, 4vw, 30px);
     letter-spacing: 3px;
 }
 
@@ -51,16 +65,27 @@ h1 span {
 .subtitle {
     color: var(--muted);
     letter-spacing: 3px;
-    font-size: 12px;
+    font-size: 11px;
     margin-top: 5px;
 }
 
-.status-label {
-    color: #55ffb1;
+.system-status {
+    color: var(--green);
     border: 1px solid #237d62;
-    padding: 7px 12px;
-    font-size: 11px;
-    letter-spacing: 2px;
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 5px;
+    box-shadow: 0 0 8px var(--green);
 }
 
 .hud {
@@ -71,10 +96,10 @@ h1 span {
 }
 
 .hud-box {
-    background: var(--panel);
-    border: 1px solid #202d40;
-    padding: 10px;
     min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px;
 }
 
 .hud-box small,
@@ -88,7 +113,7 @@ h1 span {
 
 .hud-box strong {
     font-family: 'Orbitron', sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     color: var(--cyan);
 }
 
@@ -103,7 +128,7 @@ h1 span {
 .meter div {
     width: 100%;
     height: 100%;
-    background: #55ffb1;
+    background: var(--green);
     transition: width 0.2s;
 }
 
@@ -112,30 +137,31 @@ h1 span {
 }
 
 .game-area {
-    position: relative;
     width: 100%;
+    position: relative;
+    overflow: hidden;
     border: 1px solid #263c53;
     background: #080d16;
-    overflow: hidden;
     box-shadow: 0 0 30px #00d9ff12;
+    border-radius: 5px;
 }
 
 canvas {
-    display: block;
     width: 100%;
     height: auto;
+    display: block;
     touch-action: none;
 }
 
 .overlay {
     position: absolute;
     inset: 0;
-    background: #050812e8;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
     z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: #050812e8;
 }
 
 .overlay.hidden {
@@ -143,48 +169,58 @@ canvas {
 }
 
 .overlay-card {
+    width: 100%;
+    max-width: 470px;
     text-align: center;
-    max-width: 480px;
-    padding: 25px;
+    padding: 22px;
 }
 
 .overlay-symbol {
     color: var(--cyan);
     font-size: 48px;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 25px var(--cyan);
+}
+
+.overlay-kicker {
+    color: var(--muted);
+    letter-spacing: 3px;
+    font-size: 10px;
+    margin-bottom: 10px;
 }
 
 .overlay h2 {
     font-family: 'Orbitron', sans-serif;
     color: var(--cyan);
     font-size: clamp(18px, 4vw, 27px);
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .overlay p {
     color: #aab8ca;
     line-height: 1.6;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 #mainBtn {
     background: var(--cyan);
     color: #061018;
     border: none;
-    padding: 13px 30px;
+    padding: 14px 30px;
     font-family: 'Orbitron', sans-serif;
     font-weight: bold;
     cursor: pointer;
     letter-spacing: 1px;
+    border-radius: 4px;
 }
 
-#mainBtn:hover {
-    background: white;
+#mainBtn:active {
+    transform: scale(0.97);
 }
 
 #overlayHint {
     display: block;
-    margin-top: 18px;
+    margin-top: 17px;
     color: var(--muted);
     font-size: 10px;
     letter-spacing: 1px;
@@ -192,7 +228,7 @@ canvas {
 
 .mission-panel {
     background: var(--panel);
-    border: 1px solid #202d40;
+    border: 1px solid var(--border);
     padding: 13px 16px;
     margin-top: 12px;
     display: flex;
@@ -204,6 +240,7 @@ canvas {
 .mission-panel p {
     color: var(--cyan);
     font-weight: bold;
+    font-size: 16px;
 }
 
 .mission-status {
@@ -214,112 +251,130 @@ canvas {
     color: #b4c2d4;
 }
 
-.controls-section {
-    background: var(--panel);
-    border: 1px solid #202d40;
-    padding: 15px;
-    margin-top: 12px;
-}
-
-.controls-title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 12px;
-    color: var(--cyan);
-    letter-spacing: 2px;
-    text-align: center;
-    margin-bottom: 14px;
-}
-
-.controls-layout {
+.mobile-controls {
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
-    gap: 25px;
-    flex-wrap: wrap;
+    gap: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 15px 22px;
+    margin-top: 12px;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-.dpad {
-    display: grid;
-    grid-template-columns: repeat(3, 58px);
-    grid-template-rows: repeat(2, 52px);
+.joystick-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 7px;
 }
 
-.control-btn {
-    border: 1px solid #176b7d;
-    background: #111e2d;
-    color: var(--cyan);
-    border-radius: 10px;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: bold;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
+.joystick-area small {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+}
+
+.joystick-base {
+    width: 140px;
+    height: 140px;
+    position: relative;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1a2a3c, #0b1420);
+    border: 2px solid #31516c;
     touch-action: none;
-    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.control-btn:active,
-.control-btn.pressed {
-    background: var(--cyan);
-    color: #061018;
-    transform: scale(0.95);
+.joystick-ring {
+    position: absolute;
+    inset: 12px;
+    border: 1px dashed #31516c;
+    border-radius: 50%;
 }
 
-.dpad .up {
-    grid-column: 2;
-    grid-row: 1;
+.joystick-stick {
+    position: absolute;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #00eaff, #087a9b);
+    border: 2px solid #9bf8ff;
+    box-shadow: 0 0 20px #00eaff55;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
 }
 
-.dpad .left {
-    grid-column: 1;
-    grid-row: 2;
-}
-
-.dpad .down {
-    grid-column: 2;
-    grid-row: 2;
-}
-
-.dpad .right {
-    grid-column: 3;
-    grid-row: 2;
-}
-
-.action-buttons {
+.action-controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 9px;
+    gap: 10px;
+    max-width: 300px;
 }
 
-.action-buttons button {
-    min-width: 85px;
-    min-height: 48px;
-    padding: 10px;
+.action-btn {
+    min-width: 82px;
+    min-height: 66px;
+    padding: 9px;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
     font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    touch-action: none;
+    cursor: pointer;
+}
+
+.action-btn span {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 3px;
+}
+
+.action-btn:active,
+.action-btn.pressed {
+    transform: scale(0.95);
+    background: #263d53;
 }
 
 .dash-btn {
-    border-color: var(--purple);
     color: #d5a7ff;
+    border-color: var(--purple);
 }
 
 .interact-btn {
-    border-color: #55ffb1;
-    color: #55ffb1;
+    color: var(--green);
+    border-color: #287b5a;
 }
 
 .pause-btn {
-    border-color: #ffca63;
     color: #ffca63;
+    border-color: #84602a;
 }
 
-.control-help {
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
+.desktop-help {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
     margin-top: 15px;
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.desktop-help small {
+    color: var(--muted);
+    margin-left: 4px;
 }
 
 footer {
@@ -336,7 +391,6 @@ footer button {
     color: #b9d5e5;
     padding: 10px 17px;
     cursor: pointer;
-    font-family: 'Rajdhani', sans-serif;
     font-weight: bold;
 }
 
@@ -345,18 +399,18 @@ footer button:hover {
     color: var(--cyan);
 }
 
-@media (max-width: 600px) {
+@media (pointer: coarse), (max-width: 768px) {
     body {
         padding: 9px;
+        overscroll-behavior: none;
     }
 
-    .top-header {
-        align-items: flex-start;
+    .mobile-controls {
+        display: flex;
     }
 
-    .status-label {
-        font-size: 9px;
-        padding: 6px;
+    .desktop-help {
+        display: none;
     }
 
     .hud {
@@ -367,31 +421,108 @@ footer button:hover {
         padding: 8px;
     }
 
-    .hud-box strong {
-        font-size: 13px;
-    }
-
     .mission-panel {
-        align-items: flex-start;
         flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 430px) {
+    .top-header {
+        align-items: flex-start;
     }
 
-    .controls-layout {
-        gap: 18px;
+    .system-status {
+        font-size: 8px;
+        padding: 6px;
     }
 
-    .dpad {
-        grid-template-columns: repeat(3, 55px);
-        grid-template-rows: repeat(2, 50px);
+    .hud-box strong {
+        font-size: 12px;
     }
 
-    .action-buttons button {
+    .mobile-controls {
+        padding: 12px 9px;
+        gap: 8px;
+    }
+
+    .joystick-base {
+        width: 120px;
+        height: 120px;
+    }
+
+    .joystick-stick {
+        width: 49px;
+        height: 49px;
+    }
+
+    .action-controls {
+        gap: 7px;
+        max-width: 190px;
+    }
+
+    .action-btn {
         min-width: 75px;
-        min-height: 48px;
-        font-size: 10px;
+        min-height: 58px;
+        font-size: 9px;
+        padding: 7px;
+    }
+
+    .action-btn span {
+        font-size: 18px;
     }
 
     footer button {
-        padding: 9px 12px;
+        padding: 9px 11px;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    body {
+        padding: 5px 12px;
+    }
+
+    .top-header {
+        margin-bottom: 7px;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .hud {
+        margin-bottom: 6px;
+    }
+
+    .hud-box {
+        padding: 5px 8px;
+    }
+
+    .mission-panel {
+        padding: 7px 12px;
+        margin-top: 6px;
+    }
+
+    .mobile-controls {
+        margin-top: 6px;
+        padding: 7px 15px;
+    }
+
+    .joystick-base {
+        width: 90px;
+        height: 90px;
+    }
+
+    .joystick-stick {
+        width: 40px;
+        height: 40px;
+    }
+
+    .action-btn {
+        min-height: 48px;
+    }
+
+    footer {
+        margin-top: 6px;
     }
 }
