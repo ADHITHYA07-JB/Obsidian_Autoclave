@@ -2,86 +2,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Obsidian Autoclave | Escape Protocol</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>Obsidian Autoclave | Escape Protocol</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">◈</span>
+        <div>
+          <h1>OBSIDIAN <span>AUTOCLAVE</span></h1>
+          <p>CONTAINMENT BREACH // PROTOCOL 09</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="soundBtn" class="small-btn">SOUND: ON</button>
+        <button id="pauseBtn" class="small-btn">PAUSE</button>
+      </div>
+    </header>
 
-    <main class="game-shell">
+    <section class="status-bar">
+      <div class="stat">
+        <span class="stat-label">SECTOR</span>
+        <strong id="levelDisplay">01 / 05</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">ENERGY CORES</span>
+        <strong id="scoreDisplay">00 / 03</strong>
+      </div>
+      <div class="stat health-stat">
+        <span class="stat-label">VITALITY</span>
+        <div class="health-track"><div id="healthFill"></div></div>
+        <strong id="healthDisplay">100%</strong>
+      </div>
+    </section>
 
-        <header class="topbar">
-            <div class="brand">
-                <span class="brand-icon">◈</span>
-                <div>
-                    <h1>OBSIDIAN <span>AUTOCLAVE</span></h1>
-                    <p>CONTAINMENT BREACH // PROTOCOL 09</p>
-                </div>
-            </div>
+    <section class="canvas-wrap">
+      <canvas id="gameCanvas" width="900" height="560">
+        Your browser does not support HTML canvas.
+      </canvas>
+      <div id="overlay" class="overlay">
+        <div class="overlay-content">
+          <p class="eyebrow">SYSTEM INITIALIZED</p>
+          <h2 id="overlayTitle">THE FACILITY IS ALIVE.</h2>
+          <p id="overlayText">Five sectors. One escape route. Recover the energy cores and survive the containment system.</p>
+          <button id="mainBtn">INITIATE MISSION</button>
+          <p class="overlay-hint">WASD / ARROWS TO MOVE · SPACE TO DASH</p>
+        </div>
+      </div>
+    </section>
 
-            <div class="top-actions">
-                <button id="soundBtn" class="small-btn">SOUND: ON</button>
-                <button id="pauseBtn" class="small-btn">PAUSE</button>
-            </div>
-        </header>
+    <section class="bottom-panel">
+      <div class="mission-info">
+        <span class="live-dot"></span>
+        <span id="missionText">MISSION: RECOVER ALL ENERGY CORES</span>
+      </div>
+      <div class="controls">
+        <span>WASD MOVE</span>
+        <span>SPACE DASH</span>
+        <span>E ACTIVATE</span>
+        <span>P PAUSE</span>
+      </div>
+    </section>
 
-        <section class="status-bar">
-            <div class="stat">
-                <span class="stat-label">SECTOR</span>
-                <strong id="levelDisplay">01 / 05</strong>
-            </div>
+    <footer>OBSIDIAN RESEARCH DIVISION <span>•</span> CLASSIFIED ACCESS</footer>
+  </main>
 
-            <div class="stat">
-                <span class="stat-label">ENERGY CORES</span>
-                <strong id="scoreDisplay">00 / 03</strong>
-            </div>
-
-            <div class="stat health-stat">
-                <span class="stat-label">VITALITY</span>
-                <div class="health-track">
-                    <div id="healthFill"></div>
-                </div>
-                <strong id="healthDisplay">100%</strong>
-            </div>
-        </section>
-
-        <section class="canvas-wrap">
-            <canvas id="gameCanvas" width="900" height="560"></canvas>
-
-            <div id="overlay" class="overlay">
-                <div class="overlay-content">
-                    <p class="eyebrow">SYSTEM INITIALIZED</p>
-                    <h2 id="overlayTitle">THE FACILITY IS ALIVE.</h2>
-                    <p id="overlayText">
-                        Five sectors. One escape route. Recover the energy cores
-                        and survive the containment system.
-                    </p>
-                    <button id="mainBtn">INITIATE MISSION</button>
-                    <p class="overlay-hint">WASD / ARROWS TO MOVE · SPACE TO DASH</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="bottom-panel">
-            <div class="mission-info">
-                <span class="live-dot"></span>
-                <span id="missionText">MISSION: RECOVER ALL ENERGY CORES</span>
-            </div>
-            <div class="controls">
-                <span>WASD MOVE</span>
-                <span>SPACE DASH</span>
-                <span>E ACTIVATE</span>
-                <span>P PAUSE</span>
-            </div>
-        </section>
-
-        <footer>
-            OBSIDIAN RESEARCH DIVISION <span>•</span> CLASSIFIED ACCESS
-        </footer>
-
-    </main>
-
-    <script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
