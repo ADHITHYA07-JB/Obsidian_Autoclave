@@ -123,3 +123,21 @@ addDraw(() => {
     });
 });
 
+
+const crystals = [
+    { x: 120, y: 400, collected: false },
+    { x: 400, y: 350, collected: false },
+    { x: 720, y: 200, collected: false }
+];
+
+addDraw(() => {
+    crystals.forEach(crystal => {
+        if (!crystal.collected) {
+            ctx.fillStyle = "#22d3ee";
+            ctx.beginPath();
+            ctx.arc(crystal.x, crystal.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+});
+
