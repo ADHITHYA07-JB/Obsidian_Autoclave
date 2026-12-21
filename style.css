@@ -1,0 +1,92 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080710;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-container {
+    width: 90%;
+    max-width: 900px;
+    text-align: center;
+    padding: 20px;
+}
+
+header h1 {
+    color: #b77cff;
+    font-size: 32px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 15px #8b36ff;
+}
+
+header p {
+    color: #888;
+    margin: 10px 0 25px;
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #171326;
+    border: 1px solid #6436a0;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+.hud div {
+    color: #d6b5ff;
+    font-weight: bold;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    background: #11101b;
+    border: 3px solid #8b36ff;
+    border-radius: 8px;
+    box-shadow: 0 0 25px #6523a5;
+}
+
+.instructions {
+    margin-top: 20px;
+    color: #aaa;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+#message {
+    color: #d5a5ff;
+    font-size: 18px;
+    margin: 15px;
+    font-weight: bold;
+}
+
+button {
+    background: #812cff;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #a65bff;
+    box-shadow: 0 0 15px #a65bff;
+}
