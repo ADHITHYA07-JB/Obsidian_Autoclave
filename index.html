@@ -2,93 +2,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#070910">
-  <title>Obsidian Autoclave</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian Autoclave</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<main class="game-container">
 
-  <header class="topbar">
-    <div>
-      <h1>◈ OBSIDIAN AUTOCLAVE</h1>
-      <p>CONTAINMENT BREACH // PROTOCOL 09</p>
-    </div>
-    <span class="online"><i></i> SYSTEM ONLINE</span>
-  </header>
+<div class="game-container">
 
-  <section class="hud">
-    <div class="stat"><small>SECTOR</small><strong id="levelDisplay">01 / 05</strong></div>
-    <div class="stat"><small>SCORE</small><strong id="scoreDisplay">000000</strong></div>
-    <div class="stat"><small>BEST</small><strong id="bestDisplay">000000</strong></div>
-    <div class="stat">
-      <small>INTEGRITY</small><strong id="healthDisplay">100%</strong>
-      <div class="meter"><span id="healthFill"></span></div>
-    </div>
-    <div class="stat">
-      <small>DASH ENERGY</small><strong id="energyDisplay">100%</strong>
-      <div class="meter energy"><span id="energyFill"></span></div>
-    </div>
-  </section>
+    <header class="top-header">
+        <div>
+            <h1>OBSIDIAN <span>AUTOCLAVE</span></h1>
+            <p class="subtitle">CONTAINMENT PROTOCOL // 2077</p>
+        </div>
+        <div class="status-label">SYSTEM ONLINE</div>
+    </header>
 
-  <section class="game-frame">
-    <canvas id="gameCanvas" width="900" height="560"></canvas>
-    <div class="overlay" id="overlay">
-      <div class="overlay-card">
-        <div class="symbol" id="overlaySymbol">◈</div>
-        <small>OBSIDIAN SECURITY SYSTEM</small>
-        <h2 id="overlayTitle">OBSIDIAN AUTOCLAVE</h2>
-        <p id="overlayText">Recover the energy cores. Activate the terminal. Escape the facility.</p>
-        <button id="mainBtn">START MISSION</button>
-        <small id="overlayHint">WASD / ARROWS TO MOVE</small>
-      </div>
-    </div>
-  </section>
+    <section class="hud">
+        <div class="hud-box">
+            <small>SECTOR</small>
+            <strong id="levelDisplay">01 / 05</strong>
+        </div>
+        <div class="hud-box">
+            <small>SCORE</small>
+            <strong id="scoreDisplay">0000</strong>
+        </div>
+        <div class="hud-box">
+            <small>BEST</small>
+            <strong id="bestDisplay">0000</strong>
+        </div>
+        <div class="hud-box">
+            <small>HEALTH</small>
+            <strong id="healthDisplay">100%</strong>
+            <div class="meter"><div id="healthFill"></div></div>
+        </div>
+        <div class="hud-box">
+            <small>ENERGY</small>
+            <strong id="energyDisplay">100%</strong>
+            <div class="meter energy-meter"><div id="energyFill"></div></div>
+        </div>
+    </section>
 
-  <section class="mission">
-    <small>◉ CURRENT OBJECTIVE</small>
-    <p id="missionText">Start your mission.</p>
-    <div class="mission-info">
-      <span id="coreCount">CORES 0 / 3</span>
-      <span id="terminalStatus">TERMINAL LOCKED</span>
-    </div>
-  </section>
+    <main class="game-area">
+        <canvas id="gameCanvas" width="900" height="560"></canvas>
 
-  <!-- TOUCH CONTROL PANEL -->
-  <section id="mobileControls">
-    <div class="dpad">
-      <button class="direction up" data-key="w" aria-label="Move up">▲</button>
-      <div class="dpad-row">
-        <button class="direction" data-key="a" aria-label="Move left">◀</button>
-        <button class="direction" data-key="s" aria-label="Move down">▼</button>
-        <button class="direction" data-key="d" aria-label="Move right">▶</button>
-      </div>
-      <small>MOVEMENT</small>
-    </div>
+        <div class="overlay" id="overlay">
+            <div class="overlay-card">
+                <div class="overlay-symbol" id="overlaySymbol">◈</div>
+                <h2 id="overlayTitle">OBSIDIAN AUTOCLAVE</h2>
+                <p id="overlayText">Enter the abandoned facility. Collect energy cores, activate the terminal and escape.</p>
+                <button id="mainBtn">START MISSION</button>
+                <small id="overlayHint">WASD / ARROWS TO MOVE · SPACE TO DASH</small>
+            </div>
+        </div>
+    </main>
 
-    <div class="action-pad">
-      <button class="touch-action dash" data-action="dash">⚡ DASH</button>
-      <button class="touch-action interact" data-action="interact">◎ INTERACT</button>
-      <button class="touch-action pause" id="mobilePause">Ⅱ PAUSE</button>
-    </div>
-  </section>
+    <section class="mission-panel">
+        <div>
+            <small>MISSION OBJECTIVE</small>
+            <p id="missionText">Collect all energy cores.</p>
+        </div>
+        <div class="mission-status">
+            <span id="coreCount">CORES: 0 / 3</span>
+            <span id="terminalStatus">TERMINAL: LOCKED</span>
+        </div>
+    </section>
 
-  <section class="system-controls">
-    <div class="button-row">
-      <button id="pauseBtn">Ⅱ PAUSE</button>
-      <button id="soundBtn">♫ SOUND ON</button>
-      <button id="restartBtn">↻ RESTART</button>
-    </div>
-    <p class="keyboard-help">MOVE: WASD / ARROWS &nbsp; • &nbsp; DASH: SPACE &nbsp; • &nbsp; INTERACT: F &nbsp; • &nbsp; PAUSE: P</p>
-  </section>
+    <section class="controls-section">
+        <p class="controls-title">GAME CONTROLS</p>
 
-  <footer>
-    <span>OBSIDIAN LABS © 2097</span>
-    <span>BUILD 3.0 // MOBILE EDITION</span>
-  </footer>
-</main>
+        <div class="controls-layout">
+
+            <div class="dpad">
+                <button class="control-btn up" data-key="w">▲</button>
+                <button class="control-btn left" data-key="a">◀</button>
+                <button class="control-btn down" data-key="s">▼</button>
+                <button class="control-btn right" data-key="d">▶</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="control-btn dash-btn" data-action="dash">DASH</button>
+                <button class="control-btn interact-btn" data-action="interact">INTERACT</button>
+                <button class="control-btn pause-btn" id="mobilePause">PAUSE</button>
+            </div>
+
+        </div>
+
+        <p class="control-help">
+            Desktop: WASD / Arrow Keys · SPACE: Dash · F: Interact · P: Pause
+        </p>
+    </section>
+
+    <footer>
+        <button id="pauseBtn">Ⅱ PAUSE</button>
+        <button id="soundBtn">♫ SOUND ON</button>
+        <button id="restartBtn">↻ RESTART</button>
+    </footer>
+
+</div>
+
 <script src="script.js"></script>
 </body>
 </html>
