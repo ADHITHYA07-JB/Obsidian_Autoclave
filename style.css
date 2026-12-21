@@ -44,3 +44,45 @@ button {
     cursor: pointer;
     font-size: 16px;
 }
+
+body {
+    background: radial-gradient(circle, #1e1b35, #090b12);
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 25px;
+}
+
+h1 {
+    color: #c4b5fd;
+    letter-spacing: 5px;
+    text-shadow: 0 0 15px #7c3aed;
+}
+
+canvas {
+    display: block;
+    margin: 20px auto;
+    max-width: 100%;
+    border: 2px solid #8b5cf6;
+    border-radius: 10px;
+    box-shadow: 0 0 25px #4c1d95;
+}
+
+#hud {
+    color: #67e8f9;
+    font-size: 18px;
+    margin: 15px;
+}
+
+button {
+    padding: 12px 25px;
+    background: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #6d28d9;
+}
