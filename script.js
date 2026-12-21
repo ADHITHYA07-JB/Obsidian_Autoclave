@@ -49,3 +49,22 @@ addDraw(() => {
     );
 });
 
+
+document.addEventListener("keydown", event => {
+    keys[event.key.toLowerCase()] = true;
+});
+
+document.addEventListener("keyup", event => {
+    keys[event.key.toLowerCase()] = false;
+});
+
+addUpdate(() => {
+    if (keys["arrowup"] || keys["w"]) player.y -= player.speed;
+    if (keys["arrowdown"] || keys["s"]) player.y += player.speed;
+    if (keys["arrowleft"] || keys["a"]) player.x -= player.speed;
+    if (keys["arrowright"] || keys["d"]) player.x += player.speed;
+
+    player.x = Math.max(0, Math.min(canvas.width - player.size, player.x));
+    player.y = Math.max(0, Math.min(canvas.height - player.size, player.y));
+});
+
