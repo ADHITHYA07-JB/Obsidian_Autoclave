@@ -87,3 +87,19 @@ addDraw(() => {
         ctx.stroke();
     }
 });
+
+
+const walls = [
+    { x: 180, y: 100, w: 30, h: 200 },
+    { x: 350, y: 0, w: 30, h: 170 },
+    { x: 500, y: 250, w: 180, h: 30 },
+    { x: 650, y: 70, w: 30, h: 100 }
+];
+
+addDraw(() => {
+    ctx.fillStyle = "#334155";
+
+    walls.forEach(wall => {
+        ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+    });
+});
