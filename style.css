@@ -22,3 +22,14 @@ h1 {
 p {
     color: #94a3b8;
 }
+#hud {
+    margin: 20px;
+    color: #22d3ee;
+    font-size: 18px;
+}
+
+canvas {
+    max-width: 100%;
+    border: 2px solid #7c3aed;
+    background: #111827;
+}
