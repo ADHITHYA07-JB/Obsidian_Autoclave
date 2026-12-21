@@ -3,7 +3,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#070910">
     <title>Obsidian Autoclave</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +18,9 @@
             <h1>OBSIDIAN <span>AUTOCLAVE</span></h1>
             <p class="subtitle">CONTAINMENT PROTOCOL // 2077</p>
         </div>
-        <div class="status-label">SYSTEM ONLINE</div>
+        <div class="system-status">
+            <span class="status-dot"></span> SYSTEM ONLINE
+        </div>
     </header>
 
     <section class="hud">
@@ -41,7 +44,7 @@
         <div class="hud-box">
             <small>ENERGY</small>
             <strong id="energyDisplay">100%</strong>
-            <div class="meter energy-meter"><div id="energyFill"></div></div>
+            <div class="meter"><div id="energyFill"></div></div>
         </div>
     </section>
 
@@ -51,8 +54,12 @@
         <div class="overlay" id="overlay">
             <div class="overlay-card">
                 <div class="overlay-symbol" id="overlaySymbol">◈</div>
+                <p class="overlay-kicker">OBSIDIAN FACILITY // 2077</p>
                 <h2 id="overlayTitle">OBSIDIAN AUTOCLAVE</h2>
-                <p id="overlayText">Enter the abandoned facility. Collect energy cores, activate the terminal and escape.</p>
+                <p id="overlayText">
+                    Explore the abandoned facility, collect energy cores,
+                    activate the terminal and escape.
+                </p>
                 <button id="mainBtn">START MISSION</button>
                 <small id="overlayHint">WASD / ARROWS TO MOVE · SPACE TO DASH</small>
             </div>
@@ -60,7 +67,7 @@
     </main>
 
     <section class="mission-panel">
-        <div>
+        <div class="mission-info">
             <small>MISSION OBJECTIVE</small>
             <p id="missionText">Collect all energy cores.</p>
         </div>
@@ -70,29 +77,36 @@
         </div>
     </section>
 
-    <section class="controls-section">
-        <p class="controls-title">GAME CONTROLS</p>
-
-        <div class="controls-layout">
-
-            <div class="dpad">
-                <button class="control-btn up" data-key="w">▲</button>
-                <button class="control-btn left" data-key="a">◀</button>
-                <button class="control-btn down" data-key="s">▼</button>
-                <button class="control-btn right" data-key="d">▶</button>
+    <section class="mobile-controls">
+        <div class="joystick-area">
+            <div class="joystick-base" id="joystick">
+                <div class="joystick-ring"></div>
+                <div class="joystick-stick" id="joystickStick"></div>
             </div>
-
-            <div class="action-buttons">
-                <button class="control-btn dash-btn" data-action="dash">DASH</button>
-                <button class="control-btn interact-btn" data-action="interact">INTERACT</button>
-                <button class="control-btn pause-btn" id="mobilePause">PAUSE</button>
-            </div>
-
+                <small>MOVEMENT</small>
         </div>
 
-        <p class="control-help">
-            Desktop: WASD / Arrow Keys · SPACE: Dash · F: Interact · P: Pause
-        </p>
+        <div class="action-controls">
+            <button class="action-btn dash-btn" id="dashBtn">
+                <span>⚡</span>
+                DASH
+            </button>
+            <button class="action-btn interact-btn" id="interactBtn">
+                <span>◎</span>
+                INTERACT
+            </button>
+            <button class="action-btn pause-btn" id="mobilePause">
+                <span>Ⅱ</span>
+                PAUSE
+            </button>
+        </div>
+    </section>
+
+    <section class="desktop-help">
+        <span>WASD / ARROWS <small>MOVE</small></span>
+        <span>SPACE <small>DASH</small></span>
+        <span>F <small>INTERACT</small></span>
+        <span>P <small>PAUSE</small></span>
     </section>
 
     <footer>
