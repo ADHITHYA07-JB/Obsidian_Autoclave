@@ -203,3 +203,28 @@ addUpdate(() => {
         }
     });
 });
+
+const terminal = {
+    x: 740,
+    y: 430,
+    size: 30,
+    unlocked: false
+};
+
+addDraw(() => {
+    ctx.fillStyle = terminal.unlocked ? "#22c55e" : "#f59e0b";
+    ctx.fillRect(terminal.x, terminal.y, terminal.size, terminal.size);
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key.toLowerCase() !== "e") return;
+
+    const distance = Math.hypot(
+        player.x - terminal.x,
+        player.y - terminal.y
+    );
+
+    if (distance < 55 && score === 3) {
+        terminal.unlocked = true;
+    }
+});
