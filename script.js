@@ -1,144 +1,126 @@
 
-"use strict";
+// ============================================
+// OBSIDIAN AUTOCLAVE - GAME ENGINE 2.0
+// ============================================
 
-// ELEMENTS
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const overlay = document.getElementById("overlay");
-const overlayTitle = document.getElementById("overlayTitle");
-const overlayText = document.getElementById("overlayText");
-const mainBtn = document.getElementById("mainBtn");
-const pauseBtn = document.getElementById("pauseBtn");
-const soundBtn = document.getElementById("soundBtn");
+const W = 900;
+const H = 560;
 
-const levelDisplay = document.getElementById("levelDisplay");
-const scoreDisplay = document.getElementById("scoreDisplay");
-const healthDisplay = document.getElementById("healthDisplay");
-const healthFill = document.getElementById("healthFill");
-const missionText = document.getElementById("missionText");
+const $ = id => document.getElementById(id);
 
-const W = canvas.width;
-const H = canvas.height;
+const overlay = $("overlay");
+const overlayTitle = $("overlayTitle");
+const overlayText = $("overlayText");
+const overlayHint = $("overlayHint");
+const overlaySymbol = $("overlaySymbol");
+const mainBtn = $("mainBtn");
 
-// GAME DATA
+let state = "menu";
+let levelIndex = 0;
+let score = 0;
+let bestScore = Number(localStorage.getItem("obsidianBest") || 0);
+let soundOn = true;
+let audioContext = null;
+let lastTime = 0;
+let gameTime = 0;
+let shake = 0;
+let flash = 0;
+
+const keys = {};
+const touchKeys = {};
+const particles = [];
+const floatingTexts = [];
+
+let player;
+let crystals = [];
+let enemies = [];
+let walls = [];
+let terminalActive = false;
+let terminalPulse = 0;
+let damageCooldown = 0;
+
 const levels = [
   {
     name: "THE FORGOTTEN LAB",
-    color: "#a78bfa",
-    cores: [[200, 100], [450, 450], [740, 300]],
-    enemies: [[390, 230], [650, 460]],
+    cores: 3,
+    enemyCount: 1,
+    color: "#00eaff",
     walls: [
-      [160, 150, 25, 220],
-      [300, 0, 25, 190],
-      [300, 330, 25, 230],
-      [470, 120, 190, 25],
-      [530, 280, 25, 180],
-      [700, 370, 140, 25]
+      [220, 100, 30, 160],
+      [450, 280, 30, 170],
+      [620, 100, 30, 140]
     ]
   },
   {
     name: "TOXIC CORRIDOR",
-    color: "#55e6ff",
-    cores: [[120, 430], [270, 100], [480, 440], [720, 220]],
-    enemies: [[250, 400], [470, 100], [700, 440]],
+    cores: 4,
+    enemyCount: 2,
+    color: "#8dff73",
     walls: [
-      [140, 120, 25, 270],
-      [280, 180, 200, 25],
-      [390, 300, 25, 200],
-      [570, 100, 25, 240],
-      [680, 350, 160, 25]
+      [180, 80, 30, 230],
+      [350, 250, 30, 220],
+      [570, 80, 30, 230],
+      [740, 250, 30, 190]
     ]
   },
   {
     name: "REACTOR ZONE",
-    color: "#86efac",
-    cores: [[100, 450], [260, 90], [430, 430], [600, 100], [750, 300]],
-    enemies: [[240, 420], [420, 100], [590, 430], [720, 140]],
+    cores: 5,
+    enemyCount: 3,
+    color: "#ffb347",
     walls: [
-      [150, 130, 25, 250],
-      [280, 200, 170, 25],
-      [330, 310, 25, 190],
-      [490, 0, 25, 170],
-      [570, 260, 220, 25],
-      [720, 350, 25, 170]
+      [230, 120, 120, 25],
+      [480, 120, 120, 25],
+      [230, 380, 120, 25],
+      [480, 380, 120, 25],
+      [420, 240, 50, 80]
     ]
   },
   {
     name: "SECURITY CORE",
-    color: "#fb7185",
-    cores: [[100, 450], [230, 80], [390, 430], [510, 100], [650, 420], [760, 230]],
-    enemies: [[220, 430], [350, 100], [480, 430], [600, 100], [740, 400]],
+    cores: 6,
+    enemyCount: 3,
+    color: "#c58aff",
     walls: [
-      [140, 120, 25, 280],
-      [260, 180, 170, 25],
-      [340, 300, 25, 210],
-      [470, 0, 25, 170],
-      [540, 240, 25, 190],
-      [650, 130, 180, 25],
-      [720, 340, 25, 180]
+      [170, 100, 30, 300],
+      [350, 80, 30, 170],
+      [520, 310, 30, 180],
+      [710, 100, 30, 300],
+      [350, 410, 200, 25]
     ]
   },
   {
-    name: "OBSIDIAN CORE",
-    color: "#f0abfc",
-    cores: [[100, 450], [200, 90], [330, 430], [440, 100], [550, 440], [650, 90], [760, 280], [430, 300]],
-    enemies: [[200, 420], [350, 90], [480, 430], [580, 100], [690, 430], [750, 180]],
+    name: "THE OBSIDIAN CORE",
+    cores: 8,
+    enemyCount: 4,
+    color: "#ff567c",
     walls: [
-      [140, 120, 25, 270],
-      [250, 170, 190, 25],
-      [300, 300, 25, 210],
-      [470, 0, 25, 180],
-      [530, 220, 25, 200],
-      [630, 120, 180, 25],
-      [710, 350, 25, 170]
+      [170, 130, 100, 25],
+      [350, 130, 100, 25],
+      [530, 130, 100, 25],
+      [170, 390, 100, 25],
+      [350, 390, 100, 25],
+      [530, 390, 100, 25],
+      [430, 230, 40, 100]
     ]
   }
 ];
 
-// STATE
-let state = "menu";
-let levelIndex = 0;
-let level;
-let crystals = [];
-let enemies = [];
-let particles = [];
-let decorations = [];
-let elapsed = 0;
-let lastTime = 0;
-let message = "";
-let messageTime = 0;
-let terminalActive = false;
-let screenShake = 0;
-let soundEnabled = true;
-let audioContext = null;
+const terminal = { x: 790, y: 80, r: 24 };
+const exit = { x: 835, y: 485, r: 27 };
 
-const keys = {};
+// ---------------- AUDIO ----------------
 
-const player = {
-  x: 65,
-  y: 65,
-  radius: 13,
-  speed: 205,
-  health: 100,
-  facing: 0,
-  dashTime: 0,
-  dashCooldown: 0,
-  invulnerable: 0
-};
-
-const consolePoint = { x: 790, y: 80 };
-const exitPoint = { x: 840, y: 490 };
-
-// AUDIO
-function playTone(frequency = 500, duration = 0.12) {
-  if (!soundEnabled) return;
+function playTone(frequency = 440, duration = 0.1, type = "sine") {
+  if (!soundOn) return;
 
   try {
-    const AudioClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioClass) return;
-
-    if (!audioContext) audioContext = new AudioClass();
+    audioContext ||= new (
+      window.AudioContext || window.webkitAudioContext
+    )();
 
     if (audioContext.state === "suspended") {
       audioContext.resume();
@@ -147,10 +129,9 @@ function playTone(frequency = 500, duration = 0.12) {
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
 
-    oscillator.type = "sine";
+    oscillator.type = type;
     oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+    gain.gain.setValueAtTime(0.07, audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
       0.001,
       audioContext.currentTime + duration
@@ -162,544 +143,180 @@ function playTone(frequency = 500, duration = 0.12) {
     oscillator.start();
     oscillator.stop(audioContext.currentTime + duration);
   } catch (error) {
-    console.warn("Audio unavailable:", error);
+    // Audio is optional.
   }
 }
 
-// LEVEL SETUP
+function toggleSound() {
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "♫ SOUND ON" : "♫ SOUND OFF";
+
+  if (soundOn) playTone(600, 0.12);
+}
+
+// ---------------- INPUT ----------------
+
+function isDown(key) {
+  return !!(keys[key] || touchKeys[key]);
+}
+
+function clearInputs() {
+  Object.keys(keys).forEach(key => keys[key] = false);
+  Object.keys(touchKeys).forEach(key => touchKeys[key] = false);
+  document.querySelectorAll(".active").forEach(button => {
+    button.classList.remove("active");
+  });
+}
+
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+
+  if (
+    ["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)
+  ) {
+    event.preventDefault();
+  }
+
+  if (!keys[key]) {
+    if (key === " " && state === "playing") dash();
+    if (key === "f" && state === "playing") interact();
+    if (key === "p") togglePause();
+  }
+
+  keys[key] = true;
+});
+
+window.addEventListener("keyup", event => {
+  keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", clearInputs);
+
+// Mobile touch buttons
+document.querySelectorAll("#mobileControls [data-key]").forEach(button => {
+  const key = button.dataset.key;
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touchKeys[key] = true;
+    button.classList.add("active");
+  });
+
+  const release = event => {
+    event.preventDefault();
+    touchKeys[key] = false;
+    button.classList.remove("active");
+  };
+
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+});
+
+document.querySelectorAll("#mobileControls [data-action]").forEach(button => {
+  const action = button.dataset.action;
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    button.classList.add("active");
+
+    if (state === "playing") {
+      if (action === "dash") dash();
+      if (action === "interact") interact();
+    }
+  });
+
+  const release = () => button.classList.remove("active");
+
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+});
+
+// ---------------- LEVEL SETUP ----------------
+
+function createPlayer() {
+  return {
+    x: 70,
+    y: 70,
+    r: 13,
+    speed: 205,
+    health: 100,
+    energy: 100,
+    dashTime: 0,
+    dashCooldown: 0,
+    invincible: 0,
+    directionX: 1,
+    directionY: 0
+  };
+}
+
 function loadLevel() {
-  level = levels[levelIndex];
+  const level = levels[levelIndex];
 
-  player.x = 65;
-  player.y = 65;
-  player.health = 100;
-  player.dashTime = 0;
-  player.dashCooldown = 0;
-  player.invulnerable = 0;
-
+  player = createPlayer();
   terminalActive = false;
-  particles = [];
+  terminalPulse = 0;
+  damageCooldown = 0;
 
-  crystals = level.cores.map((point, index) => ({
-    x: point[0],
-    y: point[1],
-    collected: false,
-    phase: index
+  walls = level.walls.map(wall => ({
+    x: wall[0],
+    y: wall[1],
+    w: wall[2],
+    h: wall[3]
   }));
 
-  enemies = level.enemies.map((point, index) => ({
-    x: point[0],
-    y: point[1],
-    radius: 13,
-    speed: 48 + levelIndex * 12 + index * 3,
-    stun: 0
-  }));
+  crystals = [];
 
-  decorations = [];
+  for (let i = 0; i < level.cores; i++) {
+    const positions = [
+      [160, 160], [360, 90], [550, 200], [760, 260],
+      [140, 430], [360, 470], [600, 450], [770, 400]
+    ];
 
-  for (let i = 0; i < 65; i++) {
-    decorations.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      size: Math.random() * 2 + 1,
-      alpha: Math.random() * 0.3 + 0.1
+    let pos = positions[i];
+
+    crystals.push({
+      x: pos[0],
+      y: pos[1],
+      r: 10,
+      collected: false,
+      phase: Math.random() * 6
     });
   }
 
-  missionText.textContent = "MISSION: RECOVER ALL ENERGY CORES";
+  enemies = [];
+
+  const enemyPositions = [
+    [450, 180],
+    [280, 450],
+    [680, 330],
+    [490, 480]
+  ];
+
+  for (let i = 0; i < level.enemyCount; i++) {
+    enemies.push({
+      x: enemyPositions[i][0],
+      y: enemyPositions[i][1],
+      r: 14,
+      speed: 55 + levelIndex * 9,
+      phase: Math.random() * 5,
+      stunned: 0
+    });
+  }
+
   updateHUD();
-  showMessage(level.name);
+  updateMission();
 }
 
-function updateHUD() {
-  const collected = crystals.filter(c => c.collected).length;
+// ---------------- START / OVERLAYS ----------------
 
-  levelDisplay.textContent =
-    String(levelIndex + 1).padStart(2, "0") + " / 05";
-
-  scoreDisplay.textContent =
-    String(collected).padStart(2, "0") + " / " +
-    String(crystals.length).padStart(2, "0");
-
-  healthDisplay.textContent = player.health + "%";
-  healthFill.style.width = player.health + "%";
-
-  healthFill.style.background = player.health < 35
-    ? "linear-gradient(90deg, #ef4444, #fb7185)"
-    : "linear-gradient(90deg, #22c55e, #8af7c1)";
-}
-
-function showMessage(text) {
-  message = text;
-  messageTime = 2.5;
-}
-
-// COLLISION
-function circleRectCollision(x, y, radius, wall) {
-  const nearestX = Math.max(wall[0], Math.min(x, wall[0] + wall[2]));
-  const nearestY = Math.max(wall[1], Math.min(y, wall[1] + wall[3]));
-  const dx = x - nearestX;
-  const dy = y - nearestY;
-
-  return dx * dx + dy * dy < radius * radius;
-}
-
-function blocked(x, y) {
-  if (
-    x < player.radius ||
-    y < player.radius ||
-    x > W - player.radius ||
-    y > H - player.radius
-  ) return true;
-
-  return level.walls.some(wall =>
-    circleRectCollision(x, y, player.radius, wall)
-  );
-}
-
-function movePlayer(dx, dy) {
-  if (!blocked(player.x + dx, player.y)) {
-    player.x += dx;
-  }
-
-  if (!blocked(player.x, player.y + dy)) {
-    player.y += dy;
-  }
-}
-
-// PARTICLES
-function addParticle(x, y, color, speed = 3) {
-  const angle = Math.random() * Math.PI * 2;
-
-  particles.push({
-    x,
-    y,
-    vx: Math.cos(angle) * speed,
-    vy: Math.sin(angle) * speed,
-    life: 0.7,
-    maxLife: 0.7,
-    color,
-    size: 2 + Math.random() * 3
-  });
-}
-
-function updateParticles(dt) {
-  particles.forEach(p => {
-    p.x += p.vx * 35 * dt;
-    p.y += p.vy * 35 * dt;
-    p.life -= dt;
-  });
-
-  particles = particles.filter(p => p.life > 0);
-}
-
-// PLAYER
-function dash() {
-  if (player.dashCooldown > 0) return;
-
-  player.dashTime = 0.18;
-  player.dashCooldown = 1.2;
-
-  playTone(280, 0.16);
-
-  for (let i = 0; i < 10; i++) {
-    addParticle(player.x, player.y, level.color, 3);
-  }
-}
-
-function updatePlayer(dt) {
-  let dx = 0;
-  let dy = 0;
-
-  if (keys.w || keys.arrowup) dy--;
-  if (keys.s || keys.arrowdown) dy++;
-  if (keys.a || keys.arrowleft) dx--;
-  if (keys.d || keys.arrowright) dx++;
-
-  if (dx !== 0 || dy !== 0) {
-    const length = Math.hypot(dx, dy);
-    dx /= length;
-    dy /= length;
-    player.facing = Math.atan2(dy, dx);
-  }
-
-  player.dashCooldown = Math.max(0, player.dashCooldown - dt);
-  player.dashTime = Math.max(0, player.dashTime - dt);
-  player.invulnerable = Math.max(0, player.invulnerable - dt);
-
-  const multiplier = player.dashTime > 0 ? 3.2 : 1;
-
-  movePlayer(
-    dx * player.speed * multiplier * dt,
-    dy * player.speed * multiplier * dt
-  );
-}
-
-// CRYSTALS
-function updateCrystals() {
-  crystals.forEach(crystal => {
-    if (crystal.collected) return;
-
-    const distance = Math.hypot(
-      player.x - crystal.x,
-      player.y - crystal.y
-    );
-
-    if (distance < 25) {
-      crystal.collected = true;
-      updateHUD();
-      playTone(780, 0.18);
-      showMessage("ENERGY CORE RECOVERED");
-
-      for (let i = 0; i < 14; i++) {
-        addParticle(crystal.x, crystal.y, "#55e6ff", 4);
-      }
-    }
-  });
-}
-
-// ENEMIES
-function updateEnemies(dt) {
-  enemies.forEach(enemy => {
-    if (enemy.stun > 0) {
-      enemy.stun -= dt;
-      return;
-    }
-
-    const dx = player.x - enemy.x;
-    const dy = player.y - enemy.y;
-    const distance = Math.hypot(dx, dy);
-
-    if (distance > 1) {
-      const vx = dx / distance;
-      const vy = dy / distance;
-
-      const nextX = enemy.x + vx * enemy.speed * dt;
-      const nextY = enemy.y + vy * enemy.speed * dt;
-
-      if (!level.walls.some(w =>
-        circleRectCollision(nextX, enemy.y, enemy.radius, w)
-      )) {
-        enemy.x = nextX;
-      }
-
-      if (!level.walls.some(w =>
-        circleRectCollision(enemy.x, nextY, enemy.radius, w)
-      )) {
-        enemy.y = nextY;
-      }
-    }
-
-    if (
-      distance < player.radius + enemy.radius &&
-      player.invulnerable <= 0
-    ) {
-      player.health = Math.max(0, player.health - 15);
-      player.invulnerable = 1.1;
-      enemy.stun = 0.6;
-      screenShake = 8;
-
-      updateHUD();
-      playTone(110, 0.2);
-      showMessage("WARNING: SECURITY DRONE ATTACK");
-
-      if (player.health <= 0) {
-        endGame(false);
-      }
-    }
-  });
-}
-
-// CONSOLE AND EXIT
-function activateConsole() {
-  const distance = Math.hypot(
-    player.x - consolePoint.x,
-    player.y - consolePoint.y
-  );
-
-  if (distance > 65) {
-    showMessage("MOVE CLOSER TO THE CONTROL CONSOLE");
-    return;
-  }
-
-  const remaining = crystals.filter(c => !c.collected).length;
-
-  if (remaining > 0) {
-    showMessage(remaining + " ENERGY CORES STILL REQUIRED");
-    playTone(180);
-    return;
-  }
-
-  if (!terminalActive) {
-    terminalActive = true;
-    playTone(900, 0.3);
-    showMessage("EXIT PORTAL ACTIVATED");
-    missionText.textContent = "MISSION: REACH THE EXIT PORTAL";
-  }
-}
-
-
-function checkExit() {
-  if (!terminalActive) return;
-
-  const distance = Math.hypot(
-    player.x - exitPoint.x,
-    player.y - exitPoint.y
-  );
-
-  if (distance < 32) {
-    state = "levelcomplete";
-
-    showOverlay(
-      "LEVEL COMPLETED!",
-      "Sector " + (levelIndex + 1) + " cleared successfully. All energy cores recovered. Prepare for the next sector.",
-      levelIndex === levels.length - 1
-        ? "COMPLETE MISSION"
-        : "NEXT SECTOR"
-    );
-
-    playTone(850, 0.4);
-  }
-}
-
-
-// DRAWING
-function drawBackground() {
-  const gradient = ctx.createRadialGradient(
-    W / 2, H / 2, 30,
-    W / 2, H / 2, 620
-  );
-
-  gradient.addColorStop(0, "#172238");
-  gradient.addColorStop(1, "#070b13");
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.strokeStyle = "rgba(100,140,190,0.08)";
-  ctx.lineWidth = 1;
-
-  for (let x = 0; x < W; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-    ctx.stroke();
-  }
-
-  for (let y = 0; y < H; y += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
-
-  decorations.forEach(d => {
-    ctx.fillStyle = `rgba(130,170,230,${d.alpha})`;
-    ctx.fillRect(d.x, d.y, d.size, d.size);
-  });
-
-  ctx.strokeStyle = "#293b57";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(8, 8, W - 16, H - 16);
-}
-
-function drawWalls() {
-  level.walls.forEach(w => {
-    ctx.fillStyle = "#26344a";
-    ctx.fillRect(w[0], w[1], w[2], w[3]);
-
-    ctx.strokeStyle = "#526783";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(w[0], w[1], w[2], w[3]);
-
-    ctx.fillStyle = "rgba(85,230,255,0.15)";
-    ctx.fillRect(w[0] + 4, w[1] + 4, 3, Math.max(0, w[3] - 8));
-  });
-}
-
-function drawCrystals() {
-  crystals.forEach((c, index) => {
-    if (c.collected) return;
-
-    const pulse = 1 + Math.sin(elapsed * 4 + index) * 0.15;
-
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(elapsed + index);
-    ctx.shadowColor = "#55e6ff";
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = "#55e6ff";
-
-    ctx.beginPath();
-    ctx.moveTo(0, -11 * pulse);
-    ctx.lineTo(8 * pulse, 0);
-    ctx.lineTo(0, 11 * pulse);
-    ctx.lineTo(-8 * pulse, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  });
-}
-
-function drawEnemies() {
-  enemies.forEach(enemy => {
-    ctx.save();
-    ctx.translate(enemy.x, enemy.y);
-    ctx.shadowColor = "#ff526d";
-    ctx.shadowBlur = 18;
-
-    ctx.fillStyle = "#761f3c";
-    ctx.beginPath();
-    ctx.arc(0, 0, enemy.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ff526d";
-    ctx.beginPath();
-    ctx.arc(0, 0, 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = "#ffb2c0";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 17, elapsed, elapsed + Math.PI);
-    ctx.stroke();
-
-    ctx.restore();
-  });
-}
-
-function drawPlayer() {
-  if (
-    player.invulnerable > 0 &&
-    Math.floor(elapsed * 12) % 2 === 0
-  ) return;
-
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.rotate(player.facing);
-  ctx.shadowColor = "#a78bfa";
-  ctx.shadowBlur = 20;
-
-  ctx.fillStyle = "#c4b5fd";
-  ctx.beginPath();
-  ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#392b69";
-  ctx.fillRect(2, -5, 12, 10);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(8, -3, 5, 6);
-
-  ctx.restore();
-}
-
-function drawConsole() {
-  ctx.save();
-  ctx.translate(consolePoint.x, consolePoint.y);
-
-  ctx.shadowColor = terminalActive ? "#4ade80" : "#f59e0b";
-  ctx.shadowBlur = 20;
-
-  ctx.fillStyle = "#18253b";
-  ctx.fillRect(-18, -18, 36, 36);
-
-  ctx.strokeStyle = terminalActive ? "#4ade80" : "#f59e0b";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(-18, -18, 36, 36);
-
-  ctx.fillStyle = terminalActive ? "#4ade80" : "#f59e0b";
-  ctx.fillRect(-8, -8, 16, 16);
-
-  ctx.restore();
-}
-
-function drawExit() {
-  ctx.save();
-  ctx.translate(exitPoint.x, exitPoint.y);
-
-  ctx.shadowColor = terminalActive ? "#4ade80" : "#64748b";
-  ctx.shadowBlur = 25;
-  ctx.strokeStyle = terminalActive ? "#4ade80" : "#64748b";
-  ctx.lineWidth = 4;
-
-  ctx.beginPath();
-  ctx.arc(0, 0, 21 + Math.sin(elapsed * 4) * 3, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = terminalActive
-    ? "rgba(74,222,128,0.35)"
-    : "rgba(100,116,139,0.2)";
-
-  ctx.beginPath();
-  ctx.arc(0, 0, 13, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawParticles() {
-  particles.forEach(p => {
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-    ctx.fillStyle = p.color;
-
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  ctx.globalAlpha = 1;
-}
-
-function drawLabels() {
-  ctx.fillStyle = "rgba(5,10,20,0.75)";
-  ctx.fillRect(20, 24, 270, 38);
-
-  ctx.fillStyle = level.color;
-  ctx.font = "bold 13px Orbitron, Arial";
-  ctx.fillText(level.name, 34, 48);
-
-  if (messageTime > 0) {
-    ctx.fillStyle = "rgba(5,10,20,0.85)";
-    ctx.fillRect(220, H - 55, 460, 35);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "13px Orbitron, Arial";
-    ctx.textAlign = "center";
-    ctx.fillText(message, W / 2, H - 33);
-    ctx.textAlign = "left";
-  }
-}
-
-function draw() {
-  ctx.save();
-
-  if (screenShake > 0) {
-    ctx.translate(
-      (Math.random() - 0.5) * screenShake,
-      (Math.random() - 0.5) * screenShake
-    );
-  }
-
-  drawBackground();
-  drawWalls();
-  drawCrystals();
-  drawConsole();
-  drawExit();
-  drawEnemies();
-  drawParticles();
-  drawPlayer();
-  drawLabels();
-
-  ctx.restore();
-}
-
-// GAME STATES
-function showOverlay(title, description, buttonText) {
+function showOverlay(title, message, buttonText, symbol = "◈", hint = "") {
   overlayTitle.textContent = title;
-  overlayText.textContent = description;
+  overlayText.textContent = message;
   mainBtn.textContent = buttonText;
+  overlaySymbol.textContent = symbol;
+  overlayHint.textContent = hint;
   overlay.classList.remove("hidden");
 }
 
@@ -708,60 +325,27 @@ function hideOverlay() {
 }
 
 function startGame() {
+  score = 0;
   levelIndex = 0;
-  state = "playing";
-  elapsed = 0;
-
+  gameTime = 0;
   loadLevel();
+  state = "playing";
+  clearInputs();
   hideOverlay();
-
-  pauseBtn.textContent = "PAUSE";
-  playTone(550);
+  updateHUD();
+  playTone(500, 0.2);
 }
-
-function togglePause() {
-  if (state === "playing") {
-    state = "paused";
-    showOverlay(
-      "MISSION PAUSED",
-      "Your progress is safe. Resume when ready.",
-      "RESUME MISSION"
-    );
-    pauseBtn.textContent = "RESUME";
-  } else if (state === "paused") {
-    state = "playing";
-    hideOverlay();
-    pauseBtn.textContent = "PAUSE";
-  }
-}
-
-function endGame(won) {
-  state = won ? "victory" : "gameover";
-
-  if (won) {
-    showOverlay(
-      "CONTAINMENT BREACHED",
-      "You escaped all five sectors. The Obsidian facility is finally silent.",
-      "PLAY AGAIN"
-    );
-    playTone(950, 0.5);
-  } else {
-    showOverlay(
-      "SIGNAL LOST",
-      "Your vitality reached zero. The facility has contained you.",
-      "RETRY MISSION"
-    );
-    playTone(100, 0.5);
-  }
-}
-
-// BUTTONS
 
 mainBtn.addEventListener("click", () => {
+  if (state === "menu" || state === "gameover" || state === "victory") {
+    startGame();
+    return;
+  }
+
   if (state === "paused") {
     state = "playing";
     hideOverlay();
-    pauseBtn.textContent = "PAUSE";
+    clearInputs();
     return;
   }
 
@@ -769,86 +353,765 @@ mainBtn.addEventListener("click", () => {
     if (levelIndex === levels.length - 1) {
       state = "victory";
       showOverlay(
-        "MISSION ACCOMPLISHED!",
-        "All five sectors completed. You escaped the Obsidian Autoclave.",
-        "PLAY AGAIN"
+        "MISSION ACCOMPLISHED",
+        "All five sectors cleared. The Obsidian Autoclave has been contained.",
+        "PLAY AGAIN",
+        "✦",
+        "FINAL SCORE: " + score
       );
       return;
     }
 
     levelIndex++;
-    state = "playing";
     loadLevel();
+    state = "playing";
+    clearInputs();
     hideOverlay();
-    pauseBtn.textContent = "PAUSE";
+    playTone(700, 0.25);
+  }
+});
+
+// ---------------- PAUSE ----------------
+
+function togglePause() {
+  if (state === "playing") {
+    state = "paused";
+    clearInputs();
+    showOverlay(
+      "MISSION PAUSED",
+      "Your progress is safe. Resume when you are ready.",
+      "RESUME MISSION",
+      "Ⅱ",
+      "PRESS P TO RESUME"
+    );
+  } else if (state === "paused") {
+    state = "playing";
+    clearInputs();
+    hideOverlay();
+  }
+}
+
+$("pauseBtn").addEventListener("click", togglePause);
+$("mobilePause").addEventListener("click", togglePause);
+$("soundBtn").addEventListener("click", toggleSound);
+
+$("restartBtn").addEventListener("click", () => {
+  if (state === "menu") {
+    startGame();
     return;
   }
 
-  startGame();
+  loadLevel();
+  state = "playing";
+  clearInputs();
+  hideOverlay();
 });
 
+// ---------------- MOVEMENT ----------------
 
-// KEYBOARD
-document.addEventListener("keydown", event => {
-  const key = event.key.toLowerCase();
+function circleRectCollision(x, y, radius, rect) {
+  const closestX = Math.max(rect.x, Math.min(x, rect.x + rect.w));
+  const closestY = Math.max(rect.y, Math.min(y, rect.y + rect.h));
 
-  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
-    event.preventDefault();
-  }
-
-  if (!keys[key]) {
-    if (key === " " && state === "playing") dash();
-    if (key === "e" && state === "playing") activateConsole();
-    if (key === "p") togglePause();
-  }
-
-  keys[key] = true;
-});
-
-document.addEventListener("keyup", event => {
-  keys[event.key.toLowerCase()] = false;
-});
-
-window.addEventListener("blur", () => {
-  if (state === "playing") togglePause();
-});
-
-// MAIN LOOP
-function update(dt) {
-  elapsed += dt;
-  messageTime = Math.max(0, messageTime - dt);
-
-  updatePlayer(dt);
-  updateCrystals();
-  updateEnemies(dt);
-  updateParticles(dt);
-  checkExit();
-
-  screenShake = Math.max(0, screenShake - 25 * dt);
+  return Math.hypot(x - closestX, y - closestY) < radius;
 }
 
-function loop(timestamp) {
-  const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.04);
+function canMove(x, y) {
+  if (x < player.r || x > W - player.r) return false;
+  if (y < player.r || y > H - player.r) return false;
+
+  return !walls.some(wall =>
+    circleRectCollision(x, y, player.r, wall)
+  );
+}
+
+function movePlayer(dx, dy, dt) {
+  const speed = player.speed * (player.dashTime > 0 ? 2.8 : 1);
+  const nextX = player.x + dx * speed * dt;
+  const nextY = player.y + dy * speed * dt;
+
+  if (canMove(nextX, player.y)) player.x = nextX;
+  if (canMove(player.x, nextY)) player.y = nextY;
+}
+
+function dash() {
+  if (
+    state !== "playing" ||
+    player.energy < 25 ||
+    player.dashCooldown > 0
+  ) return;
+
+  let dx = 0;
+  let dy = 0;
+
+  if (isDown("w") || isDown("arrowup")) dy--;
+  if (isDown("s") || isDown("arrowdown")) dy++;
+  if (isDown("a") || isDown("arrowleft")) dx--;
+  if (isDown("d") || isDown("arrowright")) dx++;
+
+  if (dx === 0 && dy === 0) {
+    dx = player.directionX;
+    dy = player.directionY;
+  }
+
+  const length = Math.hypot(dx, dy) || 1;
+
+  player.directionX = dx / length;
+  player.directionY = dy / length;
+  player.dashTime = 0.2;
+  player.dashCooldown = 0.65;
+  player.energy -= 25;
+  player.invincible = Math.max(player.invincible, 0.2);
+
+  burst(player.x, player.y, "#00eaff", 12);
+  playTone(240, 0.12, "sawtooth");
+}
+
+// ---------------- INTERACTION ----------------
+
+function interact() {
+  if (state !== "playing") return;
+
+  const distance = Math.hypot(
+    player.x - terminal.x,
+    player.y - terminal.y
+  );
+
+  if (distance > 55) {
+    return;
+  }
+
+  const collected = crystals.filter(c => c.collected).length;
+
+  if (collected !== crystals.length) {
+    updateMission();
+    playTone(180, 0.12);
+    floatingText(terminal.x, terminal.y - 30, "CORES REQUIRED", "#ffbd59");
+    return;
+  }
+
+  if (!terminalActive) {
+    terminalActive = true;
+    score += 250;
+    burst(terminal.x, terminal.y, "#5cffb0", 25);
+    playTone(800, 0.3);
+    updateMission();
+    updateHUD();
+  }
+}
+
+// ---------------- COLLECTIBLES ----------------
+
+function collectCrystals() {
+  crystals.forEach(crystal => {
+    if (crystal.collected) return;
+
+    const distance = Math.hypot(
+      player.x - crystal.x,
+      player.y - crystal.y
+    );
+
+    if (distance < player.r + crystal.r + 3) {
+      crystal.collected = true;
+      score += 100;
+
+      burst(crystal.x, crystal.y, "#00eaff", 14);
+      floatingText(crystal.x, crystal.y - 18, "+100", "#00eaff");
+      playTone(650, 0.12);
+
+      updateHUD();
+      updateMission();
+    }
+  });
+}
+
+// ---------------- ENEMY AI ----------------
+
+function updateEnemies(dt) {
+  enemies.forEach(enemy => {
+    if (enemy.stunned > 0) {
+      enemy.stunned -= dt;
+      return;
+    }
+
+    const dx = player.x - enemy.x;
+    const dy = player.y - enemy.y;
+    const distance = Math.hypot(dx, dy) || 1;
+
+    if (distance < 290) {
+      const moveX = (dx / distance) * enemy.speed * dt;
+      const moveY = (dy / distance) * enemy.speed * dt;
+
+      const nx = enemy.x + moveX;
+      const ny = enemy.y + moveY;
+
+      const blocked = walls.some(wall =>
+        circleRectCollision(nx, ny, enemy.r, wall)
+      );
+
+      if (!blocked) {
+        enemy.x = nx;
+        enemy.y = ny;
+      } else {
+        // Try moving on only one axis to navigate around walls.
+        if (!walls.some(wall =>
+          circleRectCollision(nx, enemy.y, enemy.r, wall)
+        )) enemy.x = nx;
+
+        if (!walls.some(wall =>
+          circleRectCollision(enemy.x, ny, enemy.r, wall)
+        )) enemy.y = ny;
+      }
+    }
+
+    if (
+      distance < player.r + enemy.r &&
+      player.invincible <= 0 &&
+      damageCooldown <= 0
+    ) {
+      player.health -= 12;
+      player.invincible = 0.8;
+      damageCooldown = 0.6;
+      shake = 9;
+      flash = 0.18;
+
+      burst(player.x, player.y, "#ff526b", 12);
+      playTone(110, 0.2, "sawtooth");
+
+      updateHUD();
+
+      if (player.health <= 0) gameOver();
+    }
+  });
+}
+
+// ---------------- EXIT / LEVEL COMPLETE ----------------
+
+function checkExit() {
+  if (!terminalActive) return;
+
+  const distance = Math.hypot(
+    player.x - exit.x,
+    player.y - exit.y
+  );
+
+  if (distance < 34) {
+    state = "levelcomplete";
+    clearInputs();
+
+    score += 500;
+    updateHUD();
+
+    showOverlay(
+      "SECTOR COMPLETED!",
+      levels[levelIndex].name + " cleared. Energy cores recovered and exit secured.",
+      levelIndex === levels.length - 1 ? "FINISH MISSION" : "NEXT SECTOR",
+      "✦",
+      "SECTOR " + (levelIndex + 1) + " / 5  •  +500 BONUS"
+    );
+
+    playTone(900, 0.4);
+    burst(exit.x, exit.y, "#5cffb0", 35);
+  }
+}
+
+// ---------------- GAME OVER ----------------
+
+function gameOver() {
+  state = "gameover";
+  clearInputs();
+
+  saveBestScore();
+
+  showOverlay(
+    "CONTAINMENT FAILED",
+    "Your integrity reached zero. The facility remains unsecured. Try again.",
+    "RETRY MISSION",
+    "✕",
+    "FINAL SCORE: " + score
+  );
+
+  playTone(100, 0.5, "sawtooth");
+}
+
+// ---------------- PARTICLES ----------------
+
+function burst(x, y, color, amount = 10) {
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 35 + Math.random() * 150;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0.4 + Math.random() * 0.5,
+      maxLife: 0.9,
+      color,
+      size: 2 + Math.random() * 3
+    });
+  }
+}
+
+function floatingText(x, y, text, color) {
+  floatingTexts.push({
+    x, y, text, color, life: 0.9
+  });
+}
+
+function updateEffects(dt) {
+  particles.forEach(p => {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+  });
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    if (particles[i].life <= 0) particles.splice(i, 1);
+  }
+
+  floatingTexts.forEach(t => {
+    t.y -= 30 * dt;
+    t.life -= dt;
+  });
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+// ---------------- HUD ----------------
+
+function updateHUD() {
+  $("levelDisplay").textContent =
+    String(levelIndex + 1).padStart(2, "0") + " / 05";
+
+  $("scoreDisplay").textContent = String(score).padStart(6, "0");
+
+  $("bestDisplay").textContent = String(bestScore).padStart(6, "0");
+
+  $("healthDisplay").textContent = Math.max(0, Math.ceil(player.health)) + "%";
+  $("healthFill").style.width = Math.max(0, player.health) + "%";
+
+  $("energyDisplay").textContent = Math.ceil(player.energy) + "%";
+  $("energyFill").style.width = player.energy + "%";
+
+  const collected = crystals.filter(c => c.collected).length;
+
+  $("coreCount").textContent =
+    "CORES " + collected + " / " + crystals.length;
+
+  $("terminalStatus").textContent =
+    terminalActive ? "TERMINAL ACTIVE" : "TERMINAL LOCKED";
+}
+
+function updateMission() {
+  const collected = crystals.filter(c => c.collected).length;
+
+  if (collected < crystals.length) {
+    $("missionText").textContent =
+      "Recover all energy cores. Remaining: " +
+      (crystals.length - collected);
+  } else if (!terminalActive) {
+    $("missionText").textContent =
+      "All cores recovered! Go to the yellow terminal and press F.";
+  } else {
+    $("missionText").textContent =
+      "Terminal activated! Reach the green exit portal.";
+  }
+}
+
+function saveBestScore() {
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem("obsidianBest", bestScore);
+    $("bestDisplay").textContent = String(bestScore).padStart(6, "0");
+  }
+}
+
+// ---------------- UPDATE LOOP ----------------
+
+function update(dt) {
+  if (state !== "playing") return;
+
+  gameTime += dt;
+
+  damageCooldown = Math.max(0, damageCooldown - dt);
+  player.invincible = Math.max(0, player.invincible - dt);
+  player.dashTime = Math.max(0, player.dashTime - dt);
+  player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+
+  player.energy = Math.min(100, player.energy + 17 * dt);
+
+  if (flash > 0) flash -= dt;
+  if (shake > 0) shake *= 0.85;
+
+  let dx = 0;
+  let dy = 0;
+
+  if (isDown("w") || isDown("arrowup")) dy--;
+  if (isDown("s") || isDown("arrowdown")) dy++;
+  if (isDown("a") || isDown("arrowleft")) dx--;
+  if (isDown("d") || isDown("arrowright")) dx++;
+
+  if (dx !== 0 || dy !== 0) {
+    const length = Math.hypot(dx, dy);
+    dx /= length;
+    dy /= length;
+
+    player.directionX = dx;
+    player.directionY = dy;
+
+    movePlayer(dx, dy, dt);
+  }
+
+  collectCrystals();
+  updateEnemies(dt);
+  updateEffects(dt);
+
+  terminalPulse += dt;
+  checkExit();
+
+  updateHUD();
+}
+
+// ---------------- DRAW HELPERS ----------------
+
+function glow(color, blur = 15) {
+  ctx.shadowColor = color;
+  ctx.shadowBlur = blur;
+}
+
+function resetGlow() {
+  ctx.shadowBlur = 0;
+}
+
+function drawBackground() {
+  ctx.fillStyle = "#080d18";
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = "rgba(0,234,255,0.055)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x <= W; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y <= H; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Floor lights
+  for (let i = 0; i < 15; i++) {
+    const x = (i * 173) % W;
+    const y = (i * 97) % H;
+
+    ctx.fillStyle = "rgba(0,234,255,0.16)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Border
+  ctx.strokeStyle = "rgba(0,234,255,0.4)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(5, 5, W - 10, H - 10);
+}
+
+function drawWalls() {
+  walls.forEach(wall => {
+    ctx.fillStyle = "#131d2b";
+    ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+
+    ctx.strokeStyle = "rgba(0,234,255,0.5)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+
+    ctx.fillStyle = "rgba(0,234,255,0.12)";
+    ctx.fillRect(wall.x + 5, wall.y + 5, wall.w - 10, wall.h - 10);
+  });
+}
+
+function drawCrystals() {
+  crystals.forEach(crystal => {
+    if (crystal.collected) return;
+
+    const pulse = Math.sin(gameTime * 4 + crystal.phase) * 3;
+
+    ctx.save();
+    ctx.translate(crystal.x, crystal.y);
+    ctx.rotate(Math.PI / 4);
+
+    glow("#00eaff", 16);
+    ctx.fillStyle = "#00eaff";
+    ctx.fillRect(-8 - pulse * 0.2, -8 - pulse * 0.2, 16 + pulse * 0.4, 16 + pulse * 0.4);
+
+    ctx.fillStyle = "#e8ffff";
+    ctx.fillRect(-3, -3, 6, 6);
+
+    resetGlow();
+    ctx.restore();
+  });
+}
+
+function drawTerminal() {
+  const pulse = Math.sin(terminalPulse * 4) * 4;
+
+  ctx.save();
+  ctx.translate(terminal.x, terminal.y);
+
+  const color = terminalActive ? "#5cffb0" : "#ffd166";
+
+  glow(color, 20);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, 23 + pulse, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = terminalActive ? "#1c6044" : "#66502b";
+  ctx.beginPath();
+  ctx.arc(0, 0, 15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = color;
+  ctx.font = "bold 17px Orbitron";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(terminalActive ? "✓" : "F", 0, 1);
+
+  resetGlow();
+
+  ctx.fillStyle = color;
+  ctx.font = "10px Orbitron";
+  ctx.fillText("TERMINAL", 0, 43);
+
+  ctx.restore();
+}
+
+function drawExit() {
+  const color = terminalActive ? "#5cffb0" : "#445164";
+
+  ctx.save();
+  ctx.translate(exit.x, exit.y);
+  ctx.rotate(gameTime * 0.5);
+
+  glow(color, terminalActive ? 22 : 4);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 15, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = terminalActive
+    ? "rgba(92,255,176,0.18)"
+    : "rgba(80,90,110,0.15)";
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 13, 0, Math.PI * 2);
+  ctx.fill();
+
+  resetGlow();
+  ctx.restore();
+
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.font = "10px Orbitron";
+  ctx.fillText("EXIT", exit.x, exit.y + 43);
+}
+
+function drawEnemies() {
+  enemies.forEach(enemy => {
+    ctx.save();
+    ctx.translate(enemy.x, enemy.y);
+
+    glow("#ff526b", 15);
+    ctx.fillStyle = "#a82b49";
+
+    ctx.beginPath();
+    ctx.arc(0, 0, enemy.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ff526b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-7, -3, 5, 4);
+    ctx.fillRect(3, -3, 5, 4);
+
+    resetGlow();
+    ctx.restore();
+  });
+}
+
+function drawPlayer() {
+  if (player.invincible > 0 && Math.floor(gameTime * 16) % 2 === 0) {
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(player.x, player.y);
+
+  glow("#00eaff", 20);
+
+  ctx.fillStyle = "#00a9d0";
+  ctx.beginPath();
+  ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#b9faff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(4, -4, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Direction indicator
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(player.directionX * 18, player.directionY * 18);
+  ctx.stroke();
+
+  resetGlow();
+  ctx.restore();
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+
+    glow(p.color, 8);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    resetGlow();
+  });
+
+  ctx.globalAlpha = 1;
+
+  floatingTexts.forEach(t => {
+    ctx.globalAlpha = Math.max(0, t.life);
+    ctx.fillStyle = t.color;
+    ctx.font = "bold 14px Orbitron";
+    ctx.textAlign = "center";
+    ctx.fillText(t.text, t.x, t.y);
+  });
+
+  ctx.globalAlpha = 1;
+}
+
+function drawLevelLabel() {
+  ctx.fillStyle = "rgba(0,234,255,0.75)";
+  ctx.font = "12px Orbitron";
+  ctx.textAlign = "left";
+  ctx.fillText(
+    "SECTOR " + String(levelIndex + 1).padStart(2, "0") +
+    " // " + levels[levelIndex].name,
+    24,
+    31
+  );
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.save();
+
+  if (shake > 0.5) {
+    ctx.translate(
+      (Math.random() - 0.5) * shake,
+      (Math.random() - 0.5) * shake
+    );
+  }
+
+  drawBackground();
+
+  if (state !== "menu" && player) {
+    drawLevelLabel();
+    drawWalls();
+    drawExit();
+    drawTerminal();
+    drawCrystals();
+    drawEnemies();
+    drawPlayer();
+    drawParticles();
+  } else {
+    // Animated menu background.
+    drawBackground();
+
+    ctx.save();
+    ctx.translate(450, 280);
+
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate(gameTime * (i % 2 === 0 ? 0.3 : -0.3) + i);
+      ctx.strokeStyle = `rgba(0,234,255,${0.4 - i * 0.07})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-35 - i * 17, -35 - i * 17, 70 + i * 34, 70 + i * 34);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255,50,70,${flash})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ---------------- MAIN LOOP ----------------
+
+function gameLoop(timestamp) {
+  const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.033);
   lastTime = timestamp;
 
   if (state === "playing") {
     update(dt);
   } else {
-    elapsed += dt;
+    gameTime += dt;
+    updateEffects(dt);
   }
 
   draw();
-  requestAnimationFrame(loop);
+  requestAnimationFrame(gameLoop);
 }
 
-// INITIALIZE
+// ---------------- INITIALIZATION ----------------
+
+$("bestDisplay").textContent = String(bestScore).padStart(6, "0");
+
+player = createPlayer();
 loadLevel();
 
+state = "menu";
+
 showOverlay(
-  "THE FACILITY IS ALIVE.",
-  "Five sectors. One escape route. Recover the energy cores and survive the containment system.",
-  "INITIATE MISSION"
+  "OBSIDIAN AUTOCLAVE",
+  "Recover the energy cores, activate the terminal and escape the facility. Survive all five sectors.",
+  "START MISSION",
+  "◈",
+  "WASD / ARROWS TO MOVE • SPACE TO DASH"
 );
 
-requestAnimationFrame(loop);
-
+updateHUD();
+requestAnimationFrame(gameLoop);
