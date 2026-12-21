@@ -157,3 +157,15 @@ addUpdate(() => {
         }
     });
 });
+
+const enemies = [
+    { x: 300, y: 200, size: 25, direction: 1 },
+    { x: 600, y: 350, size: 25, direction: -1 }
+];
+
+addDraw(() => {
+    enemies.forEach(enemy => {
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
+    });
+});
