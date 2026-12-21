@@ -270,3 +270,29 @@ addDraw(() => {
         ctx.fillText("GAME OVER", 285, 240);
     }
 });
+
+const audioContext = new (
+    window.AudioContext || window.webkitAudioContext
+)();
+
+function playSound(frequency = 500) {
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.frequency.value = frequency;
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.2
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.2);
+}
