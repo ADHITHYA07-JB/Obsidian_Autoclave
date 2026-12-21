@@ -228,3 +228,26 @@ document.addEventListener("keydown", event => {
         terminal.unlocked = true;
     }
 });
+
+let won = false;
+
+addUpdate(() => {
+    if (
+        terminal.unlocked &&
+        player.x + player.size > terminal.x &&
+        player.y + player.size > terminal.y
+    ) {
+        won = true;
+    }
+});
+
+addDraw(() => {
+    if (won) {
+        ctx.fillStyle = "rgba(0,0,0,0.8)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#22c55e";
+        ctx.font = "bold 36px Arial";
+        ctx.fillText("MISSION COMPLETE!", 210, 240);
+    }
+});
