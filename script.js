@@ -29,3 +29,23 @@ function gameLoop() {
 }
 
 gameLoop();
+
+
+const player = {
+    x: 80,
+    y: 80,
+    size: 25,
+    speed: 3,
+    color: "#a78bfa"
+};
+
+addDraw(() => {
+    ctx.fillStyle = player.color;
+    ctx.fillRect(
+        player.x,
+        player.y,
+        player.size,
+        player.size
+    );
+});
+
