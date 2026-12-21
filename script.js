@@ -1,56 +1,29 @@
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const Game = {
-    systems: [],
-    keys: {},
-    state: {
-        health: 3,
-        cores: 0,
-        over: false,
-        won: false,
-        message: "Welcome to Obsidian Autoclave"
-    },
+const keys = {};
 
-    addSystem(system) {
-        this.systems.push(system);
-    },
+const drawFunctions = [];
+const updateFunctions = [];
+const resetFunctions = [];
 
-    setMessage(message) {
-        this.state.message = message;
-        const element = document.getElementById("message");
-        if (element) element.textContent = message;
-    }
-};
+function addDraw(fn) {
+    drawFunctions.push(fn);
+}
 
-document.addEventListener("keydown", event => {
-    Game.keys[event.key.toLowerCase()] = true;
-
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) {
-        event.preventDefault();
-    }
-
-    if (event.key.toLowerCase() === "r" && Game.restart) {
-        Game.restart();
-    }
-});
-
-document.addEventListener("keyup", event => {
-    Game.keys[event.key.toLowerCase()] = false;
-});
+function addUpdate(fn) {
+    updateFunctions.push(fn);
+}
 
 function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    Game.systems.forEach(system => {
-        if (system.draw) system.draw();
-    });
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (!Game.state.over && !Game.state.won) {
-        Game.systems.forEach(system => {
-            if (system.update) system.update();
-        });
-    }
+    drawFunctions.forEach(fn => fn());
+    updateFunctions.forEach(fn => fn());
 
     requestAnimationFrame(gameLoop);
 }
