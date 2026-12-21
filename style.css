@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -5,36 +6,19 @@
 }
 
 body {
-    background: #080710;
-    color: white;
+    background: #090b12;
+    color: #e0e6f0;
     font-family: Arial, sans-serif;
     text-align: center;
-}
-
-.container {
-    width: 90%;
-    max-width: 900px;
-    margin: 40px auto;
+    padding: 30px;
 }
 
 h1 {
-    color: #c084fc;
-    font-size: 32px;
-    letter-spacing: 5px;
-    text-shadow: 0 0 15px #9333ea;
-    margin-bottom: 12px;
+    color: #a78bfa;
+    margin-bottom: 15px;
+    letter-spacing: 4px;
 }
 
 p {
-    color: #aaa;
-    letter-spacing: 3px;
-    margin-bottom: 25px;
-}
-
-canvas {
-    width: 100%;
-    background: #11101b;
-    border: 3px solid #9333ea;
-    border-radius: 10px;
-    box-shadow: 0 0 25px #6b21a8;
+    color: #94a3b8;
 }
