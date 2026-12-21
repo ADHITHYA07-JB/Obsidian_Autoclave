@@ -103,3 +103,23 @@ addDraw(() => {
         ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
     });
 });
+
+
+const obstacles = [
+    { x: 260, y: 350, size: 35 },
+    { x: 430, y: 100, size: 30 },
+    { x: 570, y: 400, size: 40 }
+];
+
+addDraw(() => {
+    obstacles.forEach(obstacle => {
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.size,
+            obstacle.size
+        );
+    });
+});
+
