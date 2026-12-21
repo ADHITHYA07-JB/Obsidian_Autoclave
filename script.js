@@ -179,3 +179,27 @@ addUpdate(() => {
         }
     });
 });
+
+let health = 100;
+let damageCooldown = 0;
+
+addUpdate(() => {
+    if (damageCooldown > 0) {
+        damageCooldown--;
+    }
+
+    enemies.forEach(enemy => {
+        const touching =
+            player.x < enemy.x + enemy.size &&
+            player.x + player.size > enemy.x &&
+            player.y < enemy.y + enemy.size &&
+            player.y + player.size > enemy.y;
+
+        if (touching && damageCooldown === 0) {
+            health = Math.max(0, health - 10);
+            damageCooldown = 60;
+
+            document.getElementById("health").textContent = health;
+        }
+    });
+});
