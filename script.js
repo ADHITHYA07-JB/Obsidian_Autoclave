@@ -251,3 +251,22 @@ addDraw(() => {
         ctx.fillText("MISSION COMPLETE!", 210, 240);
     }
 });
+
+let gameOver = false;
+
+addUpdate(() => {
+    if (health <= 0) {
+        gameOver = true;
+    }
+});
+
+addDraw(() => {
+    if (gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.85)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ef4444";
+        ctx.font = "bold 38px Arial";
+        ctx.fillText("GAME OVER", 285, 240);
+    }
+});
